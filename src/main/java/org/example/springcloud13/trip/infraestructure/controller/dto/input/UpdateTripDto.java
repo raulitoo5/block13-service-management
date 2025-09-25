@@ -14,10 +14,10 @@ public class UpdateTripDto {
     private String origin;
     private String destination;
 
-    @FutureOrPresent
+    @FutureOrPresent(message = Messages.DEPARTUREDATE_NOT_PAST)
     private Date departureDate;
 
-    @FutureOrPresent
+    @FutureOrPresent(message = Messages.ARRIVALDATE_NOT_PAST)
     private Date arrivalDate;
 
     private String status;
