@@ -15,6 +15,17 @@ public class Messages {
     public static final String ANY_CLIENT_FOUND = "Any client found";
 
 
+    // TRIP
+    public static final String ORIGIN_NOT_NULL = "Origin must not be null";
+    public static final String DESTINATION_NOT_NULL = "Destination must not be null";
+    public static final String DEPARTUREDATE_NOT_NULL = "DepartureDate must not be null";
+    public static final String ARRIVALDATE_NOT_NULL = "ArrivalDate must not be null";
+    public static final String DEPARTUREDATE_NOT_PAST = "DepartureDate must not be a past date";
+    public static final String ARRIVALDATE_NOT_PAST = "ArrivalDate must not be a past date";
+    public static final String STATUS_NOT_NULL = "Status must not be null";
+
+    public static final String TRIP_NOT_FOUND = "Trip not found";
+    public static final String ANY_TRIP_FOUND = "Any trip found";
 
     // COMMONS
     public static final String ID_NOT_NULL = "Id must not be null";

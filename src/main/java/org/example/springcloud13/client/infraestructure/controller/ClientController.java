@@ -26,7 +26,7 @@ public class ClientController {
         return ResponseEntity.status(HttpStatus.CREATED).body(clientService.save(createClientDto));
     }
 
-    @GetMapping(Constans.CLIENT_GET_TEAM_BY_ID)
+    @GetMapping(Constans.CLIENT_GET_BY_ID)
     public ResponseEntity<FullClientOutputDto> getById(@PathVariable Long id){
         return ResponseEntity.status(HttpStatus.OK).body(clientService.getById(id));
     }

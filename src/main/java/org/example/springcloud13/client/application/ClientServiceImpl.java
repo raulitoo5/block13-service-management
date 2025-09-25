@@ -21,6 +21,7 @@ public class ClientServiceImpl implements ClientService{
 
     @Autowired
     private ClientRepository clientRepository;
+
     @Autowired
     private GlobalMapper globalMapper;
 
@@ -61,7 +62,7 @@ public class ClientServiceImpl implements ClientService{
         Client client = clientRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFound(Messages.CLIENT_NOT_FOUND));
 
-        globalMapper.updateClientDtoToClient(updateClientDto, client);
+        globalMapper.updateClient(updateClientDto, client);
 
         return globalMapper.clientToFullClientOutputDto(clientRepository.save(client));
 
