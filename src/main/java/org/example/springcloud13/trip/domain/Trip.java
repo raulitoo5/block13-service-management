@@ -1,12 +1,11 @@
 package org.example.springcloud13.trip.domain;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.Data;
+import org.example.springcloud13.client.domain.Client;
 
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Data
@@ -20,4 +19,7 @@ public class Trip {
     private Date departureDate;
     private Date arrivalDate;
     private String status;
+
+    @OneToMany(mappedBy = "trip")
+    private List<Client> passengers;
 }
