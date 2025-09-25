@@ -5,8 +5,6 @@ import org.example.springcloud13.trip.infraestructure.controller.dto.ouput.Simpl
 
 @Data
 public class FullClientOutputDto {
-    private Long id;
-
     private String name;
     private String lastName;
     private int age;
