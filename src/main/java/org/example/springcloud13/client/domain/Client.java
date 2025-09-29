@@ -1,5 +1,6 @@
 package org.example.springcloud13.client.domain;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.Data;
 import org.example.springcloud13.trip.domain.Trip;
@@ -20,7 +21,4 @@ public class Client {
 
     @Column(unique = true)
     private String phone;
-
-    @ManyToOne
-    private Trip trip;
 }

@@ -65,8 +65,6 @@ public class ClientServiceImpl implements ClientService{
         globalMapper.updateClient(updateClientDto, client);
 
         return globalMapper.clientToFullClientOutputDto(clientRepository.save(client));
-
-
     }
 
     @Override

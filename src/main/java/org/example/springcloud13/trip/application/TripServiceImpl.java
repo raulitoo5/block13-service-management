@@ -1,5 +1,9 @@
 package org.example.springcloud13.trip.application;
 
+import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
+import org.example.springcloud13.client.domain.Client;
+import org.example.springcloud13.client.infraestructure.repository.ClientRepository;
 import org.example.springcloud13.exception.exceptions.EntityNotFound;
 import org.example.springcloud13.trip.domain.Trip;
 import org.example.springcloud13.trip.infraestructure.controller.dto.input.CreateTripDto;
@@ -15,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class TripServiceImpl implements TripService{
 
@@ -22,7 +27,30 @@ public class TripServiceImpl implements TripService{
     private TripRepository tripRepository;
 
     @Autowired
+    private ClientRepository clientRepository;
+
+    @Autowired
     private GlobalMapper globalMapper;
+
+    @Override
+    @Transactional
+    public FullTripOutputDto addClientToTrip(Long idTrip, Long idClient) throws IllegalArgumentException, EntityNotFound {
+        Validator.validateInt(idClient, Messages.ID_NOT_NULL);
+        Validator.validateInt(idTrip, Messages.ID_NOT_NULL);
+
+        Trip trip = tripRepository.findById(idTrip)
+                .orElseThrow(() -> new EntityNotFound(Messages.TRIP_NOT_FOUND));
+
+        Client client = clientRepository.findById(idClient)
+                .orElseThrow(() -> new EntityNotFound(Messages.CLIENT_NOT_FOUND));
+
+        trip.getPassengers().add(client);
+        tripRepository.save(trip);
+        // I don´t know why but I had needed to add the save method of tripRepository
+        // because it didn´t update in the dataBase.
+        // It is supposed that using @Transactional we didn´t needed to do that
+        return globalMapper.tripToFullTripOutputDto(trip);
+    }
 
     @Override
     public SimpleTripOutputDto save(CreateTripDto createTripDto) {

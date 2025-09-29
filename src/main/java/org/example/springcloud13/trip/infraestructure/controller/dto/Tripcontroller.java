@@ -21,19 +21,26 @@ public class Tripcontroller {
     @Autowired
     private TripService tripService;
 
+
     @PostMapping
     public ResponseEntity<SimpleTripOutputDto> save(@Valid @RequestBody CreateTripDto createTripDto){
         return ResponseEntity.status(HttpStatus.CREATED).body(tripService.save(createTripDto));
     }
 
+    // The URL must be: localhost//8080: trips/addClient/idTrip?idClient=3
+    @PostMapping(Constans.ADD_CLIENT_TO_TRIP)
+    public ResponseEntity<FullTripOutputDto> addClientToTrip(@PathVariable Long idTrip, @RequestParam Long idClient){
+        return ResponseEntity.status(HttpStatus.CREATED).body(tripService.addClientToTrip(idTrip, idClient));
+    }
+
     @GetMapping(Constans.TRIP_GET_BY_ID)
     public ResponseEntity<FullTripOutputDto> getById(@PathVariable Long id){
-        return ResponseEntity.status(HttpStatus.FOUND).body(tripService.getById(id));
+        return ResponseEntity.status(HttpStatus.OK).body(tripService.getById(id));
     }
 
     @GetMapping
     public ResponseEntity<List<SimpleTripOutputDto>> getAll(){
-        return ResponseEntity.status(HttpStatus.FOUND).body(tripService.getAll());
+        return ResponseEntity.status(HttpStatus.OK).body(tripService.getAll());
     }
 
     @PatchMapping(Constans.TRIP_UPDATE_URL)

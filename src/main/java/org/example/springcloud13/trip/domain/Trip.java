@@ -20,6 +20,10 @@ public class Trip {
     private Date arrivalDate;
     private String status;
 
-    @OneToMany(mappedBy = "trip")
+    @OneToMany
+    @JoinTable(name = "trip_passenger",
+            joinColumns = @JoinColumn(name = "trip_id"),
+            inverseJoinColumns = @JoinColumn(name = "passenger_id")
+    )
     private List<Client> passengers;
 }

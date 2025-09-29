@@ -13,5 +13,5 @@ public class FullTripOutputDto {
     private Date departureDate;
     private Date arrivalDate;
     private String status;
-    private List<SimpleClientOutputDto> passenger;
+    private List<SimpleClientOutputDto> passengers;
 }
