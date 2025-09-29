@@ -3,7 +3,7 @@ package org.example.springcloud13.client.infraestructure.controller.dto.output;
 import lombok.Data;
 
 @Data
-public class SimpleClientOutputDto {
+public class ClientOutputDto {
     private String name;
     private String lastName;
     private int age;

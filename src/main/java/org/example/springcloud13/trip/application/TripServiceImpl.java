@@ -1,16 +1,19 @@
 package org.example.springcloud13.trip.application;
 
+import jakarta.transaction.TransactionScoped;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.example.springcloud13.client.domain.Client;
 import org.example.springcloud13.client.infraestructure.repository.ClientRepository;
 import org.example.springcloud13.exception.exceptions.EntityNotFound;
+import org.example.springcloud13.exception.exceptions.TripCapacityExceededException;
 import org.example.springcloud13.trip.domain.Trip;
 import org.example.springcloud13.trip.infraestructure.controller.dto.input.CreateTripDto;
 import org.example.springcloud13.trip.infraestructure.controller.dto.input.UpdateTripDto;
 import org.example.springcloud13.trip.infraestructure.controller.dto.ouput.FullTripOutputDto;
 import org.example.springcloud13.trip.infraestructure.controller.dto.ouput.SimpleTripOutputDto;
 import org.example.springcloud13.trip.infraestructure.repository.TripRepository;
+import org.example.springcloud13.utils.Constans;
 import org.example.springcloud13.utils.Messages;
 import org.example.springcloud13.utils.mapper.GlobalMapper;
 import org.example.springcloud13.utils.validator.Validator;
@@ -34,31 +37,12 @@ public class TripServiceImpl implements TripService{
 
     @Override
     @Transactional
-    public FullTripOutputDto addClientToTrip(Long idTrip, Long idClient) throws IllegalArgumentException, EntityNotFound {
-        Validator.validateInt(idClient, Messages.ID_NOT_NULL);
-        Validator.validateInt(idTrip, Messages.ID_NOT_NULL);
-
-        Trip trip = tripRepository.findById(idTrip)
-                .orElseThrow(() -> new EntityNotFound(Messages.TRIP_NOT_FOUND));
-
-        Client client = clientRepository.findById(idClient)
-                .orElseThrow(() -> new EntityNotFound(Messages.CLIENT_NOT_FOUND));
-
-        trip.getPassengers().add(client);
-        tripRepository.save(trip);
-        // I don´t know why but I had needed to add the save method of tripRepository
-        // because it didn´t update in the dataBase.
-        // It is supposed that using @Transactional we didn´t needed to do that
-        return globalMapper.tripToFullTripOutputDto(trip);
-    }
-
-    @Override
     public SimpleTripOutputDto save(CreateTripDto createTripDto) {
         return globalMapper.tripToSimpleTriptOutputDto(tripRepository.save(globalMapper.createTripDtoToTrip(createTripDto)));
     }
 
     @Override
-    public FullTripOutputDto getById(Long id) {
+    public FullTripOutputDto getById(Long id) throws EntityNotFound{
         Validator.validateInt(id, Messages.ID_NOT_NULL);
 
         Trip trip = tripRepository.findById(id)
@@ -68,7 +52,7 @@ public class TripServiceImpl implements TripService{
     }
 
     @Override
-    public List<SimpleTripOutputDto> getAll() {
+    public List<SimpleTripOutputDto> getAll() throws EntityNotFound{
         List<Trip> trips = tripRepository.findAll();
 
         if(trips.isEmpty()){
@@ -82,7 +66,8 @@ public class TripServiceImpl implements TripService{
     }
 
     @Override
-    public FullTripOutputDto update(Long id, UpdateTripDto updateTripDto) {
+    @Transactional
+    public FullTripOutputDto update(Long id, UpdateTripDto updateTripDto) throws IllegalArgumentException, EntityNotFound{
         Validator.validateInt(id, Messages.ID_NOT_NULL);
 
         Trip trip = tripRepository.findById(id)
@@ -90,19 +75,71 @@ public class TripServiceImpl implements TripService{
 
         globalMapper.updateTrip(updateTripDto, trip);
 
-        return globalMapper.tripToFullTripOutputDto(tripRepository.save(trip));
+        return globalMapper.tripToFullTripOutputDto(trip);
     }
 
     @Override
-    public Boolean deleteById(Long id) {
+    @Transactional
+    public Boolean deleteById(Long id) throws IllegalArgumentException, EntityNotFound {
         Validator.validateInt(id, Messages.ID_NOT_NULL);
 
-        try{
-            tripRepository.deleteById(id);
-        }catch (EntityNotFound e){
+        if(!tripRepository.existsById(id)){
             throw new EntityNotFound(Messages.TRIP_NOT_FOUND);
         }
 
+        tripRepository.deleteById(id);
+
         return true;
     }
+
+    @Override
+    @Transactional
+    public FullTripOutputDto addClientToTrip(Long idTrip, Long idClient) throws IllegalArgumentException, EntityNotFound, TripCapacityExceededException {
+        Validator.validateInt(idClient, Messages.ID_NOT_NULL);
+        Validator.validateInt(idTrip, Messages.ID_NOT_NULL);
+
+        Trip trip = tripRepository.findById(idTrip)
+                .orElseThrow(() -> new EntityNotFound(Messages.TRIP_NOT_FOUND));
+
+        if(trip.getPassengers().size() >= Constans.MAX_TRIP_PASSENGERS){
+            throw new TripCapacityExceededException(String.format(Messages.TRIP_CAPACITY_EXCEEDED, idTrip, Constans.MAX_TRIP_PASSENGERS));
+        }
+
+        Client client = clientRepository.findById(idClient)
+                .orElseThrow(() -> new EntityNotFound(Messages.CLIENT_NOT_FOUND));
+
+        trip.getPassengers().add(client);
+
+        // DON´T DELETE THIS LINE
+        tripRepository.save(trip);
+        // I don´t know why but I had needed to add the save method of tripRepository
+        // because it didn´t update in the dataBase.
+        // It is supposed that using @Transactional we didn´t needed to do that
+        return globalMapper.tripToFullTripOutputDto(trip);
+    }
+
+    @Override
+    @Transactional
+    public Integer countPassengers(Long idTrip) throws IllegalArgumentException, EntityNotFound {
+        Validator.validateInt(idTrip, Messages.ID_NOT_NULL);
+
+        Trip trip = tripRepository.findById(idTrip)
+                .orElseThrow(() -> new EntityNotFound(Messages.TRIP_NOT_FOUND));
+
+        return trip.getPassengers().size();
+    }
+
+    @Override
+    @Transactional
+    public FullTripOutputDto updateStatus(Long idTrip, String newStatus) throws IllegalArgumentException, EntityNotFound{
+        Validator.validateInt(idTrip, Messages.ID_NOT_NULL);
+
+        Trip trip = tripRepository.findById(idTrip)
+                .orElseThrow(() -> new EntityNotFound(Messages.TRIP_NOT_FOUND));
+
+        trip.setStatus(newStatus);
+
+        return globalMapper.tripToFullTripOutputDto(trip);
+    }
+
 }

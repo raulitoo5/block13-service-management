@@ -4,8 +4,7 @@ import jakarta.validation.Valid;
 import org.example.springcloud13.client.application.ClientService;
 import org.example.springcloud13.client.infraestructure.controller.dto.input.CreateClientDto;
 import org.example.springcloud13.client.infraestructure.controller.dto.input.UpdateClientDto;
-import org.example.springcloud13.client.infraestructure.controller.dto.output.FullClientOutputDto;
-import org.example.springcloud13.client.infraestructure.controller.dto.output.SimpleClientOutputDto;
+import org.example.springcloud13.client.infraestructure.controller.dto.output.ClientOutputDto;
 import org.example.springcloud13.utils.Constans;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -22,22 +21,22 @@ public class ClientController {
     private ClientService clientService;
 
     @PostMapping
-    public ResponseEntity<SimpleClientOutputDto> save(@Valid @RequestBody CreateClientDto createClientDto){
+    public ResponseEntity<ClientOutputDto> save(@Valid @RequestBody CreateClientDto createClientDto){
         return ResponseEntity.status(HttpStatus.CREATED).body(clientService.save(createClientDto));
     }
 
     @GetMapping(Constans.CLIENT_GET_BY_ID)
-    public ResponseEntity<FullClientOutputDto> getById(@PathVariable Long id){
+    public ResponseEntity<ClientOutputDto> getById(@PathVariable Long id){
         return ResponseEntity.status(HttpStatus.OK).body(clientService.getById(id));
     }
 
     @GetMapping
-    public ResponseEntity<List<SimpleClientOutputDto>> getAll(){
+    public ResponseEntity<List<ClientOutputDto>> getAll(){
         return ResponseEntity.status(HttpStatus.OK).body(clientService.getAll());
     }
 
     @PatchMapping(Constans.CLIENT_UPDATE_URL)
-    public ResponseEntity<FullClientOutputDto> update(@PathVariable Long id, @Valid @RequestBody UpdateClientDto updateClientDto){
+    public ResponseEntity<ClientOutputDto> update(@PathVariable Long id, @Valid @RequestBody UpdateClientDto updateClientDto){
         return ResponseEntity.status(HttpStatus.OK).body(clientService.update(id, updateClientDto));
     }
 

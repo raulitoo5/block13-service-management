@@ -1,4 +1,4 @@
-package org.example.springcloud13.trip.infraestructure.controller.dto;
+package org.example.springcloud13.trip.infraestructure.controller;
 
 import jakarta.validation.Valid;
 import org.example.springcloud13.trip.application.TripService;
@@ -51,5 +51,20 @@ public class Tripcontroller {
     @DeleteMapping(Constans.TRIP_DELETE_BY_ID)
     public ResponseEntity<Boolean> deleteById(@PathVariable Long id){
         return ResponseEntity.status(HttpStatus.OK).body(tripService.deleteById(id));
+    }
+
+    @GetMapping(Constans.TRIP_COUNT_PASSENGERS)
+    public ResponseEntity<Integer> countPassengers(@PathVariable Long id){
+        return ResponseEntity.status(HttpStatus.OK).body(tripService.countPassengers(id));
+    }
+
+    @PatchMapping(Constans.UPDATE_TRIP_STATUS)
+    public ResponseEntity<FullTripOutputDto> updateTrip(@PathVariable Long id, @PathVariable String newStatus){
+        return ResponseEntity.status(HttpStatus.OK).body(tripService.updateStatus(id, newStatus));
+    }
+
+    @GetMapping(Constans.TRIP_AVAILABILITY)
+    public ResponseEntity<Boolean> isTripFull(@PathVariable Long id){
+        return ResponseEntity.status(HttpStatus.OK).body(tripService.countPassengers(id) <= Constans.MAX_TRIP_PASSENGERS);
     }
 }

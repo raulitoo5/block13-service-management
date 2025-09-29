@@ -4,10 +4,11 @@ import jakarta.transaction.Transactional;
 import org.example.springcloud13.client.domain.Client;
 import org.example.springcloud13.client.infraestructure.controller.dto.input.CreateClientDto;
 import org.example.springcloud13.client.infraestructure.controller.dto.input.UpdateClientDto;
-import org.example.springcloud13.client.infraestructure.controller.dto.output.FullClientOutputDto;
-import org.example.springcloud13.client.infraestructure.controller.dto.output.SimpleClientOutputDto;
+import org.example.springcloud13.client.infraestructure.controller.dto.output.ClientOutputDto;
 import org.example.springcloud13.client.infraestructure.repository.ClientRepository;
 import org.example.springcloud13.exception.exceptions.EntityNotFound;
+import org.example.springcloud13.trip.domain.Trip;
+import org.example.springcloud13.trip.infraestructure.repository.TripRepository;
 import org.example.springcloud13.utils.Messages;
 import org.example.springcloud13.utils.mapper.GlobalMapper;
 import org.example.springcloud13.utils.validator.Validator;
@@ -23,26 +24,29 @@ public class ClientServiceImpl implements ClientService{
     private ClientRepository clientRepository;
 
     @Autowired
+    private TripRepository tripRepository;
+
+    @Autowired
     private GlobalMapper globalMapper;
 
     @Override
     @Transactional
-    public SimpleClientOutputDto save(CreateClientDto createClientDto) {
-        return globalMapper.clientToSimpleClientOutputDto(clientRepository.save(globalMapper.createClientDtoToClient(createClientDto)));
+    public ClientOutputDto save(CreateClientDto createClientDto) {
+        return globalMapper.clientToClientOutputDto(clientRepository.save(globalMapper.createClientDtoToClient(createClientDto)));
     }
 
     @Override
-    public FullClientOutputDto getById(Long id) {
+    public ClientOutputDto getById(Long id) throws EntityNotFound{
         Validator.validateInt(id, Messages.ID_NOT_NULL);
 
         Client client = clientRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFound(Messages.CLIENT_NOT_FOUND));
 
-        return globalMapper.clientToFullClientOutputDto(client);
+        return globalMapper.clientToClientOutputDto(client);
     }
 
     @Override
-    public List<SimpleClientOutputDto> getAll() {
+    public List<ClientOutputDto> getAll() throws EntityNotFound{
         List<Client> clients = clientRepository.findAll();
 
         if(clients.isEmpty()){
@@ -50,13 +54,13 @@ public class ClientServiceImpl implements ClientService{
         }
 
         return clients.stream()
-                .map(client -> globalMapper.clientToSimpleClientOutputDto(client))
+                .map(client -> globalMapper.clientToClientOutputDto(client))
                 .toList();
     }
 
     @Override
     @Transactional
-    public FullClientOutputDto update(Long id, UpdateClientDto updateClientDto) {
+    public ClientOutputDto update(Long id, UpdateClientDto updateClientDto) throws IllegalArgumentException, EntityNotFound {
         Validator.validateInt(id, Messages.ID_NOT_NULL);
 
         Client client = clientRepository.findById(id)
@@ -64,18 +68,27 @@ public class ClientServiceImpl implements ClientService{
 
         globalMapper.updateClient(updateClientDto, client);
 
-        return globalMapper.clientToFullClientOutputDto(clientRepository.save(client));
+        return globalMapper.clientToClientOutputDto(clientRepository.save(client));
     }
 
     @Override
-    public Boolean deleteById(Long id) {
+    @Transactional
+    public Boolean deleteById(Long id) throws IllegalArgumentException, EntityNotFound {
         Validator.validateInt(id, Messages.ID_NOT_NULL);
 
-        try{
-            clientRepository.deleteById(id);
-        }catch (EntityNotFound e){
-            throw new EntityNotFound(Messages.CLIENT_NOT_FOUND);
+        clientRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFound(Messages.CLIENT_NOT_FOUND));
+
+        // I eliminate the associations between the trips and this client because if I don´t do that
+        // it will throw an exception from the data base
+        List<Trip> trips = tripRepository.findAll();
+        if(!trips.isEmpty()){
+            for(Trip trip : trips){
+                trip.getPassengers().removeIf(client -> client.getId().equals(id));
+            }
         }
+
+        clientRepository.deleteById(id);
 
         return true;
     }

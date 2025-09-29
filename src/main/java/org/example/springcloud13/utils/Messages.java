@@ -14,7 +14,6 @@ public class Messages {
     public static final String CLIENT_NOT_FOUND = "Client not found";
     public static final String ANY_CLIENT_FOUND = "Any client found";
 
-
     // TRIP
     public static final String ORIGIN_NOT_NULL = "Origin must not be null";
     public static final String DESTINATION_NOT_NULL = "Destination must not be null";
@@ -26,6 +25,8 @@ public class Messages {
 
     public static final String TRIP_NOT_FOUND = "Trip not found";
     public static final String ANY_TRIP_FOUND = "Any trip found";
+
+    public static final String TRIP_CAPACITY_EXCEEDED = "Trip with id %d has reached its maximum capacity of %d passengers";
 
     // COMMONS
     public static final String ID_NOT_NULL = "Id must not be null";
