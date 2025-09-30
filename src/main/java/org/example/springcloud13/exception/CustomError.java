@@ -13,3 +13,4 @@ public class CustomError {
     private int httpCode;
     private String message;
 }
+

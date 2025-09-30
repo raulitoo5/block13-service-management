@@ -27,6 +27,8 @@ public class Messages {
     public static final String ANY_TRIP_FOUND = "Any trip found";
 
     public static final String TRIP_CAPACITY_EXCEEDED = "Trip with id %d has reached its maximum capacity of %d passengers";
+    public static final String DUPLICATE_PASSENGER_TRIP = "Passenger with id %d already exists in this trip";
+
 
     // COMMONS
     public static final String ID_NOT_NULL = "Id must not be null";

@@ -5,6 +5,7 @@ import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.example.springcloud13.client.domain.Client;
 import org.example.springcloud13.client.infraestructure.repository.ClientRepository;
+import org.example.springcloud13.exception.exceptions.DuplicatePassengerTripException;
 import org.example.springcloud13.exception.exceptions.EntityNotFound;
 import org.example.springcloud13.exception.exceptions.TripCapacityExceededException;
 import org.example.springcloud13.trip.domain.Trip;
@@ -103,6 +104,12 @@ public class TripServiceImpl implements TripService{
 
         if(trip.getPassengers().size() >= Constans.MAX_TRIP_PASSENGERS){
             throw new TripCapacityExceededException(String.format(Messages.TRIP_CAPACITY_EXCEEDED, idTrip, Constans.MAX_TRIP_PASSENGERS));
+        }
+
+        // We cannot have two rows with the same idClient and idTrip because
+        // a person cannot go to a trip twice
+        if(tripRepository.existRow(idTrip, idClient) > 0){
+            throw new DuplicatePassengerTripException(String.format(Messages.DUPLICATE_PASSENGER_TRIP, idTrip, idClient));
         }
 
         Client client = clientRepository.findById(idClient)
