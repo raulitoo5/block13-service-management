@@ -1,6 +1,5 @@
 package org.example.springcloud13.trip.application;
 
-import jakarta.transaction.TransactionScoped;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.example.springcloud13.client.domain.Client;
