@@ -59,7 +59,6 @@ public class ClientServiceImpl implements ClientService{
     }
 
     @Override
-    @Transactional
     public ClientOutputDto update(Long id, UpdateClientDto updateClientDto) throws IllegalArgumentException, EntityNotFound {
         Validator.validateInt(id, Messages.ID_NOT_NULL);
 
@@ -68,7 +67,7 @@ public class ClientServiceImpl implements ClientService{
 
         globalMapper.updateClient(updateClientDto, client);
 
-        return globalMapper.clientToClientOutputDto(clientRepository.save(client));
+        return globalMapper.clientToClientOutputDto(client);
     }
 
     @Override
