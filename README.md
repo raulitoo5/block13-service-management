@@ -1,4 +1,6 @@
 
+
+
 // For the relationship between Client and Trip, I decided to dimplement it as a unidirectional relation.
 // According to the exercise statement, the Trip entity contains a list of clients, but the Client entity
 // does not have any information about the trips they belong to.

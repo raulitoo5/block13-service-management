@@ -3,7 +3,7 @@ server:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: http://eureka:8761/eureka/
 
       # It indicates to eureka to register the service using its Ip direction
   instance:
@@ -12,4 +12,4 @@ eureka:
     #It indicates the name of the microservice in eureka
 spring:
   application:
-    name: trip-client-microservice
+    name: TRIP-CLIENT-MICROSERVICE
