@@ -802,3 +802,7 @@ The connection was not closed by the application and is garbage collected [90018
 	at org.h2.message.DbException.getJdbcSQLException(DbException.java:690)
 	at org.h2.message.DbException.getJdbcSQLException(DbException.java:489)
 	... 54 more
+2025-10-06 16:30:25.789997+02:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Error de Sintaxis en sentencia SQL "SELECT * FROM CLIENT TRIP [*]TRIP_PASSENGER"
+Syntax error in SQL statement "SELECT * FROM CLIENT TRIP [*]TRIP_PASSENGER"; SQL statement:
+SELECT * FROM CLIENT TRIP TRIP_PASSENGER [42000-232]
